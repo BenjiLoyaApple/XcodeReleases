@@ -9,6 +9,11 @@ import SwiftUI
 
 // MARK: - UI (task + refreshable)
 struct HomeView: View {
+    @Environment(\.dismiss) var dismiss
+    @State private var showInfo = false
+    @State private var showSettings = false
+    @Namespace private var infoSpace
+    
     @State private var vm: XcodeViewModel
     
     init(dataService: DataServiceProtocol = ProductionDataService()) {
@@ -65,11 +70,55 @@ struct HomeView: View {
                     .animation(.default, value: vm.releases.count)
                 }
             }
+            .navigationTitle("Xcode")
+            .navigationSubtitle("Releases")
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Help", systemImage: "questionmark") {
+                        showSettings.toggle()
+                    }
+                }
+                
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button("Draw", systemImage: "pencil") {
+                        
+                    }
+                    Button("Erase", systemImage: "eraser") {
+                        
+                    }
+                }
+                
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("info", systemImage: "info") {
+                        showInfo.toggle()
+                    }
+                }
+                .matchedTransitionSource(id: "info", in: infoSpace)
+                
+                ToolbarItem(placement: .bottomBar) {
+                    Button("New", systemImage: "plus") {
+                        
+                    }
+                }
+            }
+            .sheet(isPresented: $showInfo) {
+                InfoView()
+                    .presentationDetents([.medium, .large])
+                    .navigationTransition(.zoom(sourceID: "info", in: infoSpace))
+            }
+            .fullScreenCover(isPresented: $showSettings) {
+                SettingsView()
+            }
         }
         // первая загрузка
-        .task { await vm.load() }
+        .task {
+            await vm.load()
+        }
         // pull-to-refresh
-        .refreshable { await vm.load() }
+        .refreshable {
+            await vm.load()
+        }
     }
 }
 

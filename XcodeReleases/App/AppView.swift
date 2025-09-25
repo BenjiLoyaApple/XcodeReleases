@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct AppView: View {
- //   @Environment(\.router) var router
     @State var appState: AppState = AppState()
     ///Theme
   //  @AppStorage("userTheme") private var userTheme: Theme = .systemDefault
@@ -17,12 +16,10 @@ struct AppView: View {
         AppViewBuilder(
             showTabBar: appState.showTabBar,
             tabbarView: {
-         //       ContentViewTab()
                 HomeView()
             },
             onboardingView: {
-        //        IntroView()
-                HomeView()
+                OnBoardingView()
             }
         )
      //   .preferredColorScheme(userTheme.colorScheme)
