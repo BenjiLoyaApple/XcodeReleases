@@ -62,6 +62,7 @@ final class XcodeViewModel {
         // When the last visible item appears, append next page
         if item.id == releases.last?.id {
             appendNextPage()
+            print("Loading more...")
         }
     }
     
