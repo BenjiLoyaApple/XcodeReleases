@@ -75,25 +75,38 @@ struct HomeView: View {
                 } else if vm.isLoading && vm.releases.isEmpty {
                     ProgressView("Загрузка…")
                 } else {
-                    List(vm.releases) { rel in
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(rel.displayVersion)
-                                .font(.headline)
-                            if let d = rel.displayDate {
-                                Text(d.formatted(date: .abbreviated, time: .omitted))
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
+                    List {
+                        ForEach(vm.releases) { rel in
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(rel.displayVersion)
+                                    .font(.headline)
+                                if let d = rel.displayDate {
+                                    Text(d.formatted(date: .abbreviated, time: .omitted))
+                                        .font(.subheadline)
+                                        .foregroundStyle(.secondary)
+                                }
+                                if !rel.architectures.isEmpty {
+                                    Text("Arch: \(rel.architectures.joined(separator: ", "))")
+                                        .font(.footnote)
+                                }
+                                if let url = rel.downloadURL {
+                                    Link("Скачать", destination: url)
+                                        .font(.footnote.weight(.semibold))
+                                }
                             }
-                            if !rel.architectures.isEmpty {
-                                Text("Arch: \(rel.architectures.joined(separator: ", "))")
-                                    .font(.footnote)
-                            }
-                            if let url = rel.downloadURL {
-                                Link("Скачать", destination: url)
-                                    .font(.footnote.weight(.semibold))
+                            .padding(.vertical, 4)
+                            .onAppear {
+                                vm.loadMoreIfNeeded(currentItem: rel)
                             }
                         }
-                        .padding(.vertical, 4)
+                        
+                        if vm.isLoadingMore {
+                            HStack {
+                                Spacer()
+                                ProgressView()
+                                Spacer()
+                            }
+                        }
                     }
                     .animation(.default, value: vm.releases.count)
                 }
@@ -118,3 +131,4 @@ struct HomeView: View {
 #Preview {
     HomeView(dataService: MockDataService())
 }
+
