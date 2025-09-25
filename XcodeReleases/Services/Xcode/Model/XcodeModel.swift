@@ -10,9 +10,19 @@ import Foundation
 // MARK: - Models
 struct XcodeReleaseModel: Identifiable, Decodable {
     var id: String {
-        checksums?.sha1 ?? version?.build ?? UUID().uuidString
+        if let sha = checksums?.sha1, !sha.isEmpty {
+            return "sha1:\(sha.lowercased())"
+        }
+        let url     = links?.download?.url ?? "-"
+        let build   = version?.build ?? "-"
+        let number  = version?.number ?? "-"
+        let nameKey = name ?? "-"
+        let dateKey = date.map { "\($0.year)-\($0.month)-\($0.day)" } ?? "nodate"
+        let archKey = (links?.download?.architectures ?? []).sorted().joined(separator: ",")
+
+        return "key:\(url)|\(build)|\(number)|\(nameKey)|\(dateKey)|\(archKey)"
     }
-    
+
     let name: String?
     let version: Version?
     let date: SimpleDate?
@@ -20,8 +30,7 @@ struct XcodeReleaseModel: Identifiable, Decodable {
     let requires: String?
     let sdks: SDKs?
     let checksums: Checksums?
-    
-    
+
     var displayVersion: String {
         let v = version?.number ?? "—"
         if let build = version?.build { return "Xcode \(v) (\(build))" }
@@ -37,11 +46,10 @@ struct XcodeReleaseModel: Identifiable, Decodable {
     }
     var downloadURL: URL? { URL(string: links?.download?.url ?? "") }
     var architectures: [String] { links?.download?.architectures ?? [] }
-    
+
     struct Version: Decodable {
         let build: String?
         let number: String?
-        // release-поле игнорируем (оно бывает разным)
     }
     struct SimpleDate: Decodable {
         let day: Int

@@ -30,7 +30,7 @@ struct HomeView: View {
                     ProgressView("Загрузка…")
                 } else {
                     List {
-                        ForEach(vm.releases) { rel in
+                        ForEach(vm.releases, id: \.id) { rel in
                             VStack(alignment: .leading, spacing: 6) {
                                 Text(rel.displayVersion)
                                     .font(.headline)

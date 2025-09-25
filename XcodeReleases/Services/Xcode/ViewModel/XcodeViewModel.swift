@@ -39,16 +39,32 @@ final class XcodeViewModel {
         
         do {
             let items = try await dataService.getData()
+            
+            // Сортируем по дате (новые сверху)
             let sorted = items.sorted { lhs, rhs in
                 let l = lhs.date
                 let r = rhs.date
                 return (l?.year ?? 0, l?.month ?? 0, l?.day ?? 0) >
                        (r?.year ?? 0, r?.month ?? 0, r?.day ?? 0)
             }
-            // Keep full dataset
-            allReleases = sorted.filter { ($0.name ?? "").contains("Xcode") }
-            // Reset pagination and show first page
+            
+            // Удаляем дубли по id (оставляем первую встреченную запись)
+            var seen = Set<String>()
+            let unique = sorted.filter { seen.insert($0.id).inserted }
+            
+            // жёстко по sha1:
+            /*
+            var seenSha = Set<String>()
+            let unique = sorted.filter { release in
+                guard let sha = release.checksums?.sha1, !sha.isEmpty else { return true }
+                return seenSha.insert(sha).inserted
+            }
+            */
+            
+            // Сохраняем весь датасет и первую страницу
+            allReleases = unique.filter { ($0.name ?? "").contains("Xcode") }
             releases = Array(allReleases.prefix(pageSize))
+            
         } catch {
             errorText = error.localizedDescription
             allReleases = []
