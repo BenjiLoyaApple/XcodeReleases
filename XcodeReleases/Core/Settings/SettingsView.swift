@@ -35,7 +35,6 @@ struct SettingsView: View {
     
     func onSignOutPressed() {
         // do some logic to sign user out of app!
-        
         dismiss()
         
         Task {

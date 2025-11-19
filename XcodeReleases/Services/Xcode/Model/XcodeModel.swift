@@ -7,8 +7,7 @@
 
 import Foundation
 
-// MARK: - Models
-struct XcodeReleaseModel: Identifiable, Decodable {
+struct XcodeReleaseModel: Identifiable, Decodable, Hashable {
     var id: String {
         if let sha = checksums?.sha1, !sha.isEmpty {
             return "sha1:\(sha.lowercased())"
@@ -36,6 +35,7 @@ struct XcodeReleaseModel: Identifiable, Decodable {
         if let build = version?.build { return "Xcode \(v) (\(build))" }
         return "Xcode \(v)"
     }
+
     var displayDate: Date? {
         guard let date else { return nil }
         var comps = DateComponents()
@@ -44,37 +44,55 @@ struct XcodeReleaseModel: Identifiable, Decodable {
         comps.day = date.day
         return Calendar.current.date(from: comps)
     }
-    var downloadURL: URL? { URL(string: links?.download?.url ?? "") }
-    var architectures: [String] { links?.download?.architectures ?? [] }
 
-    struct Version: Decodable {
+    var downloadURL: URL? {
+        URL(string: links?.download?.url ?? "")
+    }
+
+    var architectures: [String] {
+        links?.download?.architectures ?? []
+    }
+
+    // ✅ Все вложенные типы теперь тоже Hashable
+    struct Version: Decodable, Hashable {
         let build: String?
         let number: String?
     }
-    struct SimpleDate: Decodable {
+
+    struct SimpleDate: Decodable, Hashable {
         let day: Int
         let month: Int
         let year: Int
     }
-    struct Links: Decodable {
+
+    struct Links: Decodable, Hashable {
         let download: Download?
         let notes: NoteLink?
-        struct Download: Decodable {
+
+        struct Download: Decodable, Hashable {
             let architectures: [String]?
             let url: String
         }
-        struct NoteLink: Decodable { let url: String? }
+
+        struct NoteLink: Decodable, Hashable {
+            let url: String?
+        }
     }
-    struct SDKs: Decodable {
+
+    struct SDKs: Decodable, Hashable {
         let iOS: [SDKItem]?
         let macOS: [SDKItem]?
         let tvOS: [SDKItem]?
         let watchOS: [SDKItem]?
         let visionOS: [SDKItem]?
-        struct SDKItem: Decodable {
+
+        struct SDKItem: Decodable, Hashable {
             let build: String?
             let number: String?
         }
     }
-    struct Checksums: Decodable { let sha1: String? }
+
+    struct Checksums: Decodable, Hashable {
+        let sha1: String?
+    }
 }

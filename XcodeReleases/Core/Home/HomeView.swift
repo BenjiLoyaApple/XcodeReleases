@@ -36,24 +36,28 @@ struct HomeView: View {
                 } else {
                     List {
                         ForEach(vm.releases, id: \.id) { rel in
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text(rel.displayVersion)
-                                    .font(.headline)
-                                if let d = rel.displayDate {
-                                    Text(d.formatted(date: .abbreviated, time: .omitted))
-                                        .font(.subheadline)
-                                        .foregroundStyle(.secondary)
+                            // ✅ Навигация на детальный экран
+                            NavigationLink(value: rel) {
+                                VStack(alignment: .leading, spacing: 6) {
+                                    Text(rel.displayVersion)
+                                        .font(.headline)
+                                    if let d = rel.displayDate {
+                                        Text(d.formatted(date: .abbreviated, time: .omitted))
+                                            .font(.subheadline)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if !rel.architectures.isEmpty {
+                                        Text("Arch: \(rel.architectures.joined(separator: ", "))")
+                                            .font(.footnote)
+                                    }
+                                    if rel.downloadURL != nil {
+                                        Text("Подробнее…")
+                                            .font(.footnote.weight(.semibold))
+                                            .foregroundColor(.blue)
+                                    }
                                 }
-                                if !rel.architectures.isEmpty {
-                                    Text("Arch: \(rel.architectures.joined(separator: ", "))")
-                                        .font(.footnote)
-                                }
-                                if let url = rel.downloadURL {
-                                    Link("Скачать", destination: url)
-                                        .font(.footnote.weight(.semibold))
-                                }
+                                .padding(.vertical, 4)
                             }
-                            .padding(.vertical, 4)
                             .onAppear {
                                 vm.loadMoreIfNeeded(currentItem: rel)
                             }
@@ -74,18 +78,16 @@ struct HomeView: View {
             .navigationSubtitle("Releases")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Help", systemImage: "questionmark") {
-                        showSettings.toggle()
-                    }
+                        Button {
+                            showSettings.toggle()
+                        } label: {
+                            Label("Help", systemImage: "questionmark")
+                        }
                 }
                 
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button("Draw", systemImage: "pencil") {
-                        
-                    }
-                    Button("Erase", systemImage: "eraser") {
-                        
-                    }
+                    Button("Draw", systemImage: "pencil") { }
+                    Button("Erase", systemImage: "eraser") { }
                 }
                 
                 ToolbarSpacer(.fixed, placement: .topBarTrailing)
@@ -97,9 +99,7 @@ struct HomeView: View {
                 .matchedTransitionSource(id: "info", in: infoSpace)
                 
                 ToolbarItem(placement: .bottomBar) {
-                    Button("New", systemImage: "plus") {
-                        
-                    }
+                    Button("New", systemImage: "plus") { }
                 }
             }
             .sheet(isPresented: $showInfo) {
@@ -109,6 +109,10 @@ struct HomeView: View {
             }
             .fullScreenCover(isPresented: $showSettings) {
                 SettingsView()
+            }
+            // ✅ Здесь мы объявляем, куда ведёт NavigationLink
+            .navigationDestination(for: XcodeReleaseModel.self) { release in
+                ReleaseDetailView(release: release)
             }
         }
         // первая загрузка
@@ -122,8 +126,49 @@ struct HomeView: View {
     }
 }
 
+// MARK: - Детальный экран
+struct ReleaseDetailView: View {
+    let release: XcodeReleaseModel
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(release.displayVersion)
+                    .font(.largeTitle)
+                    .bold()
+                
+                if let date = release.displayDate {
+                    Text("Дата релиза: \(date.formatted(date: .abbreviated, time: .omitted))")
+                        .font(.headline)
+                }
+                
+                if !release.architectures.isEmpty {
+                    Text("Архитектуры: \(release.architectures.joined(separator: ", "))")
+                        .font(.subheadline)
+                }
+                
+                if let url = release.downloadURL {
+                    Link("Скачать Xcode", destination: url)
+                        .font(.body.weight(.semibold))
+                        .foregroundColor(.blue)
+                }
+
+                if let requires = release.requires {
+                    Text("Требует: \(requires)")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer()
+            }
+            .padding()
+        }
+        .navigationTitle("Релиз Xcode")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
 // MARK: - Previews
 #Preview {
     HomeView(dataService: MockDataService())
 }
-

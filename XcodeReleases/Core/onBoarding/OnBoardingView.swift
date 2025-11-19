@@ -5,7 +5,6 @@
 //  Created by BenjiLoya on 25.09.2025.
 //
 
-
 import SwiftUI
 
 struct OnBoardingView: View {
@@ -13,7 +12,7 @@ struct OnBoardingView: View {
     
     var body: some View {
             DrawOnSymbolEffectExample(tint: .blue, data: [
-                /// YOUR CUSTOM DATA HERE
+                /// CUSTOM DATA HERE
                 .init(
                     name: "chart.bar.xaxis.ascending",
                     title: "Categorized Expenses",
